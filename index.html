@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Color Lab: Mix &amp; Play 🎨</title>
+  <meta name="description" content="A magical interactive color-mixing lab for kids! Blend RYB paints, draw with 5 art media, and feed colors to Gloop the Monster." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900;1000&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FLOATING CUSTOM CURSOR  (positioned by JS)
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="custom-cursor" aria-hidden="true">
+    <!-- Crayon -->
+    <svg id="cur-crayon" class="cur-shape" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-45,18,18)">
+        <rect x="14" y="3"  width="8" height="22" rx="2" fill="#FFD32A" stroke="#c8a800" stroke-width="1"/>
+        <rect x="14" y="25" width="8" height="5"  rx="1" fill="#FF7043"/>
+        <polygon points="14,30 22,30 18,36" fill="#FFD32A"/>
+        <rect x="14" y="3"  width="8" height="5"  rx="2" fill="#F8BBD0"/>
+      </g>
+    </svg>
+    <!-- Pencil -->
+    <svg id="cur-pencil" class="cur-shape" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-45,18,18)">
+        <rect x="15" y="4"  width="6" height="22" fill="#FFF9C4" stroke="#aaa" stroke-width="0.8"/>
+        <rect x="15" y="26" width="6" height="5"  fill="#D7CCC8"/>
+        <polygon points="15,31 21,31 18,36" fill="#FFCC80"/>
+        <rect x="15" y="4"  width="6" height="4"  fill="#EF9A9A"/>
+        <line x1="15" y1="7" x2="21" y2="7" stroke="#ccc" stroke-width="0.5"/>
+      </g>
+    </svg>
+    <!-- Oil Paint Brush -->
+    <svg id="cur-oilpaint" class="cur-shape" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-30,18,18)">
+        <rect x="16" y="2"  width="4" height="20" rx="2" fill="#8D6E63"/>
+        <ellipse cx="18" cy="26" rx="5" ry="8" fill="#A29BFE"/>
+        <ellipse cx="18" cy="27" rx="4" ry="7" fill="#6C5CE7" opacity="0.7"/>
+      </g>
+    </svg>
+    <!-- Water Paint Brush -->
+    <svg id="cur-waterpaint" class="cur-shape" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-30,18,18)">
+        <rect x="16" y="2"  width="4" height="18" rx="2" fill="#8D6E63"/>
+        <ellipse cx="18" cy="24" rx="6" ry="10" fill="#74B9FF" opacity="0.8"/>
+        <ellipse cx="18" cy="25" rx="4" ry="8"  fill="#0984E3" opacity="0.6"/>
+        <circle cx="14" cy="20" r="2" fill="#74B9FF" opacity="0.6"/>
+        <circle cx="22" cy="18" r="1.5" fill="#74B9FF" opacity="0.5"/>
+      </g>
+    </svg>
+    <!-- Spray Can -->
+    <svg id="cur-spray" class="cur-shape" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <rect x="11" y="12" width="14" height="20" rx="4" fill="#B2BEC3"/>
+      <rect x="13" y="7"  width="10" height="7"  rx="3" fill="#636E72"/>
+      <rect x="18" y="5"  width="4"  height="3"  rx="1" fill="#2D3436"/>
+      <circle cx="7" cy="8" r="1.5" fill="#00CEC9" opacity="0.8"/>
+      <circle cx="4" cy="5" r="1"   fill="#00CEC9" opacity="0.6"/>
+      <circle cx="5" cy="11" r="1"  fill="#00CEC9" opacity="0.5"/>
+      <circle cx="9" cy="4" r="0.8" fill="#00CEC9" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════════ -->
+  <header id="header">
+    <div id="logo">
+      <span class="logo-emoji">🎨</span>
+      <span class="logo-text">Color Lab</span>
+      <span class="logo-sub">Mix &amp; Play</span>
+    </div>
+    <div id="active-color-display">
+      <div id="active-color-dot"></div>
+      <span id="active-color-label">Pick a color!</span>
+    </div>
+    <div id="header-streak">
+      🔥&nbsp;<span id="header-streak-val">0</span>&nbsp;Streak!
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       THREE-COLUMN APP GRID
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="app-grid">
+
+    <!-- ──────────────────────────────────────────────────────
+         LEFT SIDEBAR
+         ────────────────────────────────────────────────────── -->
+    <aside id="left-sidebar">
+
+      <!-- 2×4 Color Palette Grid -->
+      <div class="glass-card" id="palette-card">
+        <div class="card-title">🎨 Colors</div>
+        <div id="color-grid" role="group" aria-label="Color palette">
+          <button class="color-btn" data-color="red"    style="--c:#FF3B3B" aria-label="Red">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Red</span>
+          </button>
+          <button class="color-btn" data-color="yellow" style="--c:#FFD700" aria-label="Yellow">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Yellow</span>
+          </button>
+          <button class="color-btn" data-color="blue"   style="--c:#1E90FF" aria-label="Blue">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Blue</span>
+          </button>
+          <button class="color-btn" data-color="orange" style="--c:#FF8C00" aria-label="Orange">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Orange</span>
+          </button>
+          <button class="color-btn" data-color="green"  style="--c:#32CD32" aria-label="Green">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Green</span>
+          </button>
+          <button class="color-btn" data-color="purple" style="--c:#9400D3" aria-label="Purple">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Purple</span>
+          </button>
+          <button class="color-btn" data-color="white"  style="--c:#FFFFFF" aria-label="White">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">White</span>
+          </button>
+          <button class="color-btn" data-color="black"  style="--c:#1A1A2E" aria-label="Black">
+            <span class="cbtn-dot"></span><span class="cbtn-lbl">Black</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mixing Bowl Panel -->
+      <div class="glass-card" id="bowl-card">
+        <div class="card-title">🪄 Mix Bowl</div>
+
+        <!-- SVG Bowl Visual -->
+        <div id="bowl-visual-wrap">
+          <svg id="bowl-svg" viewBox="0 0 120 105" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <clipPath id="bowlClip">
+                <path d="M 10 28 Q 10 8 60 8 Q 110 8 110 28 L 95 92 Q 88 102 60 102 Q 32 102 25 92 Z"/>
+              </clipPath>
+              <linearGradient id="liquidShine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%"   stop-color="rgba(255,255,255,0.4)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+              </linearGradient>
+            </defs>
+            <!-- Liquid fill (clipped to bowl shape) -->
+            <rect id="bowl-liquid-rect" x="10" y="8" width="100" height="94"
+                  clip-path="url(#bowlClip)" fill="#cccccc" opacity="0"
+                  style="transition: fill 0.6s ease, opacity 0.4s ease;"/>
+            <!-- Shine overlay on liquid -->
+            <rect x="10" y="8" width="100" height="94"
+                  clip-path="url(#bowlClip)" fill="url(#liquidShine)" opacity="0.5" pointer-events="none"/>
+            <!-- Bowl body outline -->
+            <path d="M 10 28 Q 10 8 60 8 Q 110 8 110 28 L 95 92 Q 88 102 60 102 Q 32 102 25 92 Z"
+                  fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
+            <!-- Bowl rim ellipse -->
+            <ellipse cx="60" cy="28" rx="50" ry="11"
+                     fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <!-- Inner left sheen -->
+            <path d="M 28 38 Q 22 62 30 82"
+                  fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Stir stick (animated by JS) -->
+            <g id="stir-stick" style="display:none">
+              <rect x="57" y="12" width="6" height="62" rx="3" fill="#8B4513"/>
+              <ellipse cx="60" cy="75" rx="16" ry="7" fill="none" stroke="#A0522D" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Colour percentage bars with [−] track [+] and swipe -->
+        <div id="color-sliders" aria-label="Color amounts">
+
+          <div class="srow" data-color="red">
+            <div class="srow-dot" style="background:#FF3B3B"></div>
+            <span class="srow-lbl">Red</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Red">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track" aria-label="Red amount">
+                <div class="srow-fill" id="sfill-red" style="--fc:#FF3B3B; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-red">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Red">+</button>
+          </div>
+
+          <div class="srow" data-color="yellow">
+            <div class="srow-dot" style="background:#FFD700"></div>
+            <span class="srow-lbl">Yel</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Yellow">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-yellow" style="--fc:#FFD700; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-yellow">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Yellow">+</button>
+          </div>
+
+          <div class="srow" data-color="blue">
+            <div class="srow-dot" style="background:#1E90FF"></div>
+            <span class="srow-lbl">Blue</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Blue">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-blue" style="--fc:#1E90FF; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-blue">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Blue">+</button>
+          </div>
+
+          <div class="srow" data-color="orange">
+            <div class="srow-dot" style="background:#FF8C00"></div>
+            <span class="srow-lbl">Org</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Orange">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-orange" style="--fc:#FF8C00; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-orange">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Orange">+</button>
+          </div>
+
+          <div class="srow" data-color="green">
+            <div class="srow-dot" style="background:#32CD32"></div>
+            <span class="srow-lbl">Grn</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Green">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-green" style="--fc:#32CD32; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-green">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Green">+</button>
+          </div>
+
+          <div class="srow" data-color="purple">
+            <div class="srow-dot" style="background:#9400D3"></div>
+            <span class="srow-lbl">Pur</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Purple">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-purple" style="--fc:#9400D3; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-purple">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Purple">+</button>
+          </div>
+
+          <div class="srow" data-color="white">
+            <div class="srow-dot" style="background:#fff; border:1.5px solid rgba(255,255,255,0.5)"></div>
+            <span class="srow-lbl">Wht</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less White">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-white" style="--fc:#e0e0e0; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-white">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More White">+</button>
+          </div>
+
+          <div class="srow" data-color="black">
+            <div class="srow-dot" style="background:#1a1a2e"></div>
+            <span class="srow-lbl">Blk</span>
+            <button class="adj-btn" data-dir="-1" aria-label="Less Black">−</button>
+            <div class="srow-track-wrap">
+              <div class="srow-track">
+                <div class="srow-fill" id="sfill-black" style="--fc:#555; width:0%"></div>
+              </div>
+              <span class="srow-pct" id="spct-black">0%</span>
+            </div>
+            <button class="adj-btn" data-dir="1" aria-label="More Black">+</button>
+          </div>
+
+        </div><!-- #color-sliders -->
+
+        <!-- Bowl action buttons -->
+        <div id="bowl-actions">
+          <button id="btn-stir"      class="bowl-btn stir-btn"  aria-label="Stir the bowl">🌀 Stir!</button>
+          <button id="btn-bowl-reset" class="bowl-btn reset-btn" aria-label="Reset bowl">🗑 Reset</button>
+          <button id="btn-use-color"  class="bowl-btn use-btn"   aria-label="Use mixed color">🖌 Use!</button>
+        </div>
+
+        <!-- Result swatch -->
+        <div id="bowl-result">
+          <div id="result-swatch"></div>
+          <div id="result-name">Empty Bowl</div>
+        </div>
+
+      </div><!-- #bowl-card -->
+    </aside><!-- #left-sidebar -->
+
+    <!-- ──────────────────────────────────────────────────────
+         CENTER — CANVAS MAIN
+         ────────────────────────────────────────────────────── -->
+    <main id="canvas-main">
+
+      <!-- Tool / Medium selector bar -->
+      <div id="tool-bar">
+        <div id="medium-tools" role="group" aria-label="Drawing medium">
+          <button class="tool-btn active" data-tool="crayon"     aria-label="Crayon">
+            <span class="tool-icon">🖍️</span><span class="tool-name">Crayon</span>
+          </button>
+          <button class="tool-btn"        data-tool="pencil"     aria-label="Pencil">
+            <span class="tool-icon">✏️</span><span class="tool-name">Pencil</span>
+          </button>
+          <button class="tool-btn"        data-tool="oilpaint"   aria-label="Oil Paint">
+            <span class="tool-icon">🎨</span><span class="tool-name">Oil</span>
+          </button>
+          <button class="tool-btn"        data-tool="waterpaint" aria-label="Watercolor">
+            <span class="tool-icon">💧</span><span class="tool-name">Water</span>
+          </button>
+          <button class="tool-btn"        data-tool="spray"      aria-label="Spray Paint">
+            <span class="tool-icon">🌫️</span><span class="tool-name">Spray</span>
+          </button>
+        </div>
+
+        <div id="brush-controls">
+          <label for="brush-size" class="brush-label">Size:</label>
+          <input type="range" id="brush-size" min="3" max="64" value="16" aria-label="Brush size" />
+          <span id="brush-size-display">16px</span>
+        </div>
+      </div>
+
+      <!-- The Drawing Canvas -->
+      <div id="canvas-wrap">
+        <canvas id="drawing-canvas" aria-label="Drawing area. Use mouse or touch to draw."></canvas>
+        <!-- Animated canvas border ring -->
+        <div id="canvas-glow-ring" aria-hidden="true"></div>
+      </div>
+
+      <!-- Canvas action bar -->
+      <div id="canvas-actions">
+        <div id="stamp-row">
+          <span class="action-group-label">Stamps:</span>
+          <button class="stamp-btn" data-stamp="star"      aria-label="Stamp: Star">⭐</button>
+          <button class="stamp-btn" data-stamp="heart"     aria-label="Stamp: Heart">❤️</button>
+          <button class="stamp-btn" data-stamp="flower"    aria-label="Stamp: Flower">🌸</button>
+          <button class="stamp-btn" data-stamp="lightning" aria-label="Stamp: Lightning">⚡</button>
+          <button class="stamp-btn" data-stamp="moon"      aria-label="Stamp: Moon">🌙</button>
+        </div>
+        <div id="action-row">
+          <button class="action-btn" id="btn-undo"  aria-label="Undo last stroke">↩️ Undo</button>
+          <button class="action-btn danger-btn" id="btn-clear" aria-label="Clear canvas">🗑️ Clear</button>
+          <button class="action-btn success-btn" id="btn-save" aria-label="Save artwork as PNG">💾 Save</button>
+        </div>
+      </div>
+
+    </main><!-- #canvas-main -->
+
+    <!-- ──────────────────────────────────────────────────────
+         RIGHT SIDEBAR
+         ────────────────────────────────────────────────────── -->
+    <aside id="right-sidebar">
+
+      <!-- Gloop Character + Challenge -->
+      <div class="glass-card" id="gloop-card">
+        <div class="card-title">👾 Gloop!</div>
+
+        <!-- ── GLOOP CSS Character ── -->
+        <div id="gloop-wrap">
+          <div id="gloop" class="gloop-idle" role="img" aria-label="Gloop the Monster">
+            <!-- Antenna -->
+            <div class="g-antenna">
+              <div class="g-antenna-ball"></div>
+              <div class="g-antenna-stick"></div>
+            </div>
+            <!-- Body blob -->
+            <div class="g-body">
+              <div class="g-highlight"></div>
+              <div class="g-eye g-eye-l"><div class="g-pupil"><div class="g-shine"></div></div></div>
+              <div class="g-eye g-eye-r"><div class="g-pupil"><div class="g-shine"></div></div></div>
+              <div class="g-mouth"></div>
+            </div>
+            <!-- Feet -->
+            <div class="g-feet">
+              <div class="g-foot g-foot-l"></div>
+              <div class="g-foot g-foot-r"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Speech bubble -->
+        <div id="speech-bubble" role="status" aria-live="polite">
+          <div id="speech-tail"></div>
+          <p id="speech-text">Hi! I'm Gloop! 🎨<br>Let's mix colors!</p>
+        </div>
+
+        <!-- Target swatch display -->
+        <div id="target-display">
+          <div id="target-swatch" style="background:#888" aria-label="Target color"></div>
+          <div id="target-label">No challenge</div>
+        </div>
+
+        <!-- Gloop interaction buttons -->
+        <button id="btn-feed-gloop" class="gloop-btn feed-btn" aria-label="Feed your mixed color to Gloop">
+          🍽️ Feed Gloop!
+        </button>
+        <button id="btn-new-challenge" class="gloop-btn new-btn" aria-label="Get a new color challenge">
+          🎲 New Challenge
+        </button>
+
+        <!-- Streak -->
+        <div id="streak-display">
+          <span class="streak-fire">🔥</span>
+          <span id="streak-num">0</span>
+          <span class="streak-text">Streak!</span>
+        </div>
+      </div><!-- #gloop-card -->
+
+      <!-- Audio Controls -->
+      <div class="glass-card" id="audio-card">
+        <div class="card-title">🎵 Sounds</div>
+
+        <button id="btn-bgm" class="audio-btn" aria-label="Toggle background music" aria-pressed="true">
+          <span>🎵</span> Music <span id="bgm-state" class="state-badge on">ON</span>
+        </button>
+        <button id="btn-fx"  class="audio-btn" aria-label="Toggle sound effects" aria-pressed="true">
+          <span>🔊</span> FX <span id="fx-state" class="state-badge on">ON</span>
+        </button>
+
+        <div id="volume-row">
+          <span aria-hidden="true">🔈</span>
+          <input type="range" id="master-vol" min="0" max="1" step="0.05" value="0.45"
+                 aria-label="Master volume" />
+          <span aria-hidden="true">🔊</span>
+        </div>
+      </div><!-- #audio-card -->
+
+    </aside><!-- #right-sidebar -->
+
+  </div><!-- #app-grid -->
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CONFETTI CANVAS (fixed overlay, pointer-events:none)
+       ═══════════════════════════════════════════════════════════ -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
